@@ -1,0 +1,21 @@
+﻿@import "tailwindcss";
+
+:root {
+  font-family: "Segoe UI", "Trebuchet MS", "Franklin Gothic Medium", sans-serif;
+  line-height: 1.4;
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(circle at 15% 15%, rgba(44, 96, 176, 0.24), transparent 34%),
+    radial-gradient(circle at 88% 80%, rgba(34, 149, 132, 0.22), transparent 34%),
+    #070d18;
+}
