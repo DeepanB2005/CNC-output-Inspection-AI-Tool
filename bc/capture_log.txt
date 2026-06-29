@@ -1,0 +1,2 @@
+[2026-02-23T15:00:01.912269Z] Hole count below threshold (0/3); capture inactive
+[2026-04-09T14:48:01.304214Z] Hole count below threshold (0/3); capture inactive

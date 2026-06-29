@@ -1,6 +1,6 @@
 :root {
-  --bg: #0c1220;
-  --bg-soft: #111b2f;
+  --bg: #1e3b7d;
+  --bg-soft: #305194;
   --surface: rgba(20, 30, 50, 0.72);
   --surface-border: rgba(160, 195, 255, 0.24);
   --text: #e9f0ff;
@@ -47,13 +47,13 @@
 .app-glow-left {
   top: -150px;
   left: -120px;
-  background: #1f4d9d;
+  background: #366ac4;
 }
 
 .app-glow-right {
   bottom: -160px;
   right: -100px;
-  background: #0f8a79;
+  background: #14a18e;
 }
 
 .hero {
@@ -90,7 +90,7 @@
 }
 
 .metric-chip {
-  background: linear-gradient(135deg, rgba(77, 212, 182, 0.15), rgba(39, 91, 176, 0.2));
+  background: linear-gradient(135deg, rgba(113, 231, 205, 0.15), rgba(39, 91, 176, 0.2));
   border: 1px solid rgba(117, 168, 255, 0.3);
   border-radius: 14px;
   padding: 0.7rem 0.9rem;
@@ -140,7 +140,7 @@
   min-height: 230px;
   border-radius: 14px;
   border: 1px dashed rgba(165, 196, 255, 0.55);
-  background: rgba(10, 18, 34, 0.6);
+  background: rgba(28, 51, 99, 0.6);
   display: flex;
   flex-direction: column;
   justify-content: center;

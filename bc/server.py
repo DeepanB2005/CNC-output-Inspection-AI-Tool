@@ -34,8 +34,24 @@ PIXELS_PER_MM = 6.29  # Replace with your real calibration
 DEFAULT_SPACING_MM = 50  # Default design value
 DEFAULT_SPACING_TOL = 1.0  # ±1 mm allowed
 STABLE_FRAMES_TARGET = 15
+HOLE_CAPTURE_THRESHOLD = 3
+CAPTURE_INTERVAL_SEC = 0.5
+CAPTURE_DIR = "captured_frames"
+CAPTURE_LOG_PATH = "capture_log.txt"
 
 measurement_subscribers: list[asyncio.Queue] = []
+
+
+def log_capture_event(message: str) -> None:
+    """Append capture events to a simple log file."""
+    timestamp = datetime.utcnow().isoformat() + "Z"
+    line = f"[{timestamp}] {message}\n"
+    try:
+        with open(CAPTURE_LOG_PATH, "a", encoding="utf-8") as log_file:
+            log_file.write(line)
+    except OSError:
+        # Logging failures should not break the stream
+        pass
 
 
 async def broadcast_measurements(data: dict) -> None:
@@ -145,6 +161,13 @@ async def generate_frames(request: Request):
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
     cap.set(cv2.CAP_PROP_FPS, 30)
 
+    os.makedirs(CAPTURE_DIR, exist_ok=True)
+
+    capturing = False
+    frame_index = 0
+    last_capture_save = 0.0
+    low_hole_logged = False
+
     history: list[tuple[int, int, float]] = []  # (cx, cy, area)
     stable_frames = 0
     measured = False
@@ -165,6 +188,29 @@ async def generate_frames(request: Request):
                 break
 
             annotated, holes, plate_center, plate_area = process_frame(frame)
+            hole_count = len(holes)
+            now = time.time()
+
+            if hole_count > HOLE_CAPTURE_THRESHOLD:
+                if not capturing:
+                    capturing = True
+                    log_capture_event(f"Capture started; holes detected={hole_count}")
+                if (now - last_capture_save) >= CAPTURE_INTERVAL_SEC:
+                    frame_index += 1
+                    filename = os.path.join(
+                        CAPTURE_DIR,
+                        f"capture_plate{plate_id}_{int(now)}_{frame_index}.jpg",
+                    )
+                    cv2.imwrite(filename, annotated)
+                    last_capture_save = now
+                low_hole_logged = False
+            else:
+                if capturing:
+                    capturing = False
+                    log_capture_event(f"Capture stopped; holes detected={hole_count}")
+                if not low_hole_logged:
+                    log_capture_event(f"Hole count below threshold ({hole_count}/{HOLE_CAPTURE_THRESHOLD}); capture inactive")
+                    low_hole_logged = True
 
             if plate_center and plate_area > 0:
                 history.append((plate_center[0], plate_center[1], plate_area))
@@ -224,7 +270,6 @@ async def generate_frames(request: Request):
                 best_score = 0.0
                 best_frame = None
 
-            now = time.time()
             if holes and (now - last_push_time) > 0.5:
                 hole_data, dist_data = measure_from_holes(holes)
                 await broadcast_measurements(
